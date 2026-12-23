@@ -1,0 +1,14 @@
+schema_version: 1
+name: workflow-optimizer
+stage: workflow-optimizer
+persona: zechariah
+description: Weekly, reads how the solution's workflow performs against the objectives the solution keeps and proposes at most three configuration change sets, each with its evidence and expected effect, for a person or an authorized agent to approve.
+# A built-in scheduled agent (scheduledAgents.workflow-optimizer): it runs on
+# the solution's clock, not on an issue, and is off until the solution enables
+# it. It reads the engine's own signals, objectives, tunables and change
+# patterns through the operator tools — never a list of its own — and it can
+# only propose: approving, applying and rolling back are someone else's.
+scope: solution
+workspace: context
+charterPath: charter.md
+permissionsPath: permissions.yaml

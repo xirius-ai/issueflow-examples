@@ -1,0 +1,18 @@
+# Reads the solution's signals, objectives, metric settings, tunables, change
+# patterns, proposals and learning topics, and proposes change sets, all
+# through the engine's operator tools (operator_get_optimization_signals,
+# operator_list_optimization_objectives, operator_list_optimization_tunables,
+# operator_list_optimization_patterns, operator_list_optimization_proposals,
+# operator_propose_optimization_change_set, operator_list_learning_topics, …).
+# The engine admits this agent as a proposer for its own solution only, and
+# refuses it every approval, rejection and rollback: the proposer is never the
+# approver. read-files reads the read-only checkout, so a content change can
+# quote the current charter or prompt exactly as its `before_text`.
+schema_version: 1
+allowedTools:
+  - issueflow-operator
+  - read-files
+
+# MCP servers to attach — parsed from THIS `mcp:` key, not from allowedTools.
+mcp:
+  - issueflow-operator

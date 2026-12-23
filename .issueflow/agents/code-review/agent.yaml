@@ -1,0 +1,5 @@
+schema_version: 1
+name: code-review
+stage: code-review
+charterPath: charter.md
+permissionsPath: permissions.yaml

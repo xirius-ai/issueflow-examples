@@ -1,0 +1,5 @@
+schema_version: 1
+name: discard
+stage: discard
+charterPath: charter.md
+permissionsPath: permissions.yaml

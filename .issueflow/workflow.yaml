@@ -1,0 +1,351 @@
+# "single-guided" per-issue workflow — uses the shared delivery chain.
+#
+# Two human gates (the owner's "Design + PR gates" spec): `design-approval`
+# holds the issue for a human decision before implementation starts;
+# `code-review` here resolves to a HUMAN agent (not a worker) — this
+# template's "PR gate" — so a person signs off on the pull request before
+# merge. Includes `triage` (unlike single-minimal). The shared delivery
+# chain (`pull-request` -> `ci-verification` -> `merge`) runs between
+# `implementation`/rework and the human PR gate.
+
+schema_version: 2
+id: "issueflow-examples"
+
+stages:
+
+  triage:
+    persona: joseph
+    framework: active
+    requiresHumanAsk: true
+    entryWhen: default
+    # Triage only confirms the issue is well-formed — never commits
+    # or pushes.
+    workspace: context
+    contextGuidance: |
+      ## Triage
+
+      Read the issue and confirm it is well-formed enough to design against
+      (a clear problem statement / acceptance criteria). If something
+      essential is missing, suspend: report `outcome: suspended` with the
+      exact `question`. That is a distinct awaiting-response state (not
+      `failed`); it goes through the solution's escalation ladder and resumes
+      this same stage with the answer.
+      Otherwise `passed`.
+      If the WHOLE ISSUE should not be implemented — already delivered by
+      separately merged work, superseded by another issue, obsolete, or
+      outside what this repository delivers — report `outcome: not-needed`
+      with the matching `reason` from the solution's `notNeededReasons:`
+      vocabulary and the evidence (the specific issue/PR number or commit,
+      not an impression). Nothing is built yet, so that terminates RESOLVED.
+      It is never "this stage had nothing to do" (that is `passed`) and never
+      "not worth doing" (a priority call for a human — suspend instead).
+
+      Read `docs/brief.md` if it exists and has content: it is the owner's project brief. Build to what it says; where it says nothing, do not choose for the owner — ask.
+    routes:
+      passed: design
+      failed: triage
+      # `NOT_NEEDED` means THE WHOLE ISSUE should not be
+      # implemented, never "this one stage had nothing to do", so it always
+      # terminates the issue. Nothing is built at triage, so `done`.
+      not-needed:
+        default: done
+
+  design:
+    persona: bezzalel
+    framework: active
+    requiresHumanAsk: true
+    interactive: true
+    # Design proposes an approach without writing the implementation
+    # — never commits or pushes.
+    workspace: context
+    # This stage's reported summary IS the artefact — it is what the
+    # engine posts to the issue and what the `design-approval` human gate
+    # below reads before deciding.
+    publishesArtifact: true
+    contextGuidance: |
+      ## Design
+
+      Propose an approach: the change's shape, the files/modules it
+      touches, and any tradeoffs. Follow
+      `docs/reference/architecture-guidelines.md` if it exists and has
+      content; otherwise use general architectural judgment for this
+      repository. Your reported `summary` IS the proposal the human gate
+      that follows reads — the engine posts it to the issue. A `passed`
+      carrying an empty summary is refused (`publishesArtifact`), so write
+      the whole proposal there, not only into a scratch file.
+      If the issue is already fully satisfied by separately merged work, report
+      `outcome: not-needed, reason: already-done` (never bare `passed`,
+      never suspend) — that terminates RESOLVED instead of reworking.
+
+      Read `docs/brief.md` if it exists and has content: it is the owner's project brief. Build to what it says; where it says nothing, do not choose for the owner — ask.
+
+      ## Owner decisions — what you build to
+
+      The requirements are the issue's original description **plus every decision the owner has recorded since** (a human gate's FAIL or NOT_NEEDED comment, a scope update, an answered question), applied on top in the order they were made. Where two overlap, the newest wins; every part no decision touched still holds. Example: the description asks for "three red boxes and a yellow circle" and a FAIL says "make the boxes blue" — the requirement is now three blue boxes **and** the yellow circle.
+      - If this stage was re-entered on a failed route, open your result by listing each change the failing verdict requested and what you did about each: applied, or not applied and why.
+      - Never write that the owner approved something unless a PASS from the owner is recorded for it. A gate that failed, or that you have not seen pass, approved nothing.
+    routes:
+      passed: design-approval
+      failed:
+        default: design
+      # Already delivered — an honest NOT_NEEDED instead of
+      # looping. `discard` disposes of any work product and terminates
+      # RESOLVED.
+      not-needed:
+        default: discard
+        reasons:
+          already-done: discard
+
+  design-approval:
+    persona: samuel
+    agent: design-approval
+    # What makes this stage a human checkpoint is the
+    # TRIGGER's framework token, never the agent's `kind:`. `human`
+    # is the engine's built-in gate framework — no workstation serves it,
+    # no model, no complexity (declaring one is E-CX-ON-HUMAN).
+    framework: human
+    interactive: true
+    # A human checkpoint before implementation begins — never
+    # commits or pushes.
+    workspace: context
+    routes:
+      passed: implementation
+      failed: design
+      # Nothing is built before this human gate.
+      not-needed:
+        default: done
+
+  implementation:
+    persona: joshua
+    framework: active
+    requiresHumanAsk: true
+    # This stage's PASSED attempt IS the delivered code/config
+    # change, for the cost-split/automation-overhead-multiple query.
+    producesChange: true
+    contextGuidance: |
+      ## Implementation
+
+      Implement the approved design (code + tests) and commit it to this
+      run's branch. Follow `docs/reference/coding-standards.md` if it exists
+      and has content; otherwise apply general best practice for this
+      repository's language and stack. The `pull-request` stage that follows
+      opens the pull request from your commits — never open, merge or close
+      one yourself.
+      If the issue is already fully satisfied by separately merged work, report
+      `outcome: not-needed, reason: already-done` (never bare `passed`,
+      never suspend) — that terminates RESOLVED instead of reworking.
+
+      Read `docs/brief.md` if it exists and has content: it is the owner's project brief. Build to what it says; where it says nothing, do not choose for the owner — ask.
+
+      ## Owner decisions — what you build to
+
+      The requirements are the issue's original description **plus every decision the owner has recorded since** (a human gate's FAIL or NOT_NEEDED comment, a scope update, an answered question), applied on top in the order they were made. Where two overlap, the newest wins; every part no decision touched still holds. Example: the description asks for "three red boxes and a yellow circle" and a FAIL says "make the boxes blue" — the requirement is now three blue boxes **and** the yellow circle.
+      - If this stage was re-entered on a failed route, open your result by listing each change the failing verdict requested and what you did about each: applied, or not applied and why.
+      - Never write that the owner approved something unless a PASS from the owner is recorded for it. A gate that failed, or that you have not seen pass, approved nothing.
+    routes:
+      passed: pull-request
+      failed:
+        default: implementation
+      # Already delivered — an honest NOT_NEEDED instead of
+      # looping. `discard` disposes of any work product and terminates
+      # RESOLVED.
+      not-needed:
+        default: discard
+        reasons:
+          already-done: discard
+
+  # A script step, not an agent: merges the latest target branch into the run
+  # branch, pushes it, and opens the pull request (or reuses the open one),
+  # via the SCM tool. GitHub's own CI starts on the pushed head right away.
+  pull-request:
+    agent: pull-request
+    framework: scm-merge
+    # A fetch, a merge, a push and at most one GitHub write: seconds. Bound so
+    # a hung git is killed rather than riding the worker's own default.
+    maxExecutionTime: 600
+    action: {operation: open-pr}
+    routes:
+      passed: code-review
+      failed:
+        default: escalate
+        reasons:
+          merge-conflict: resolve-conflicts
+          scm-transient:
+            target: pull-request
+            retry: {wait: 5m, attempts: 3, then: escalate}
+          nothing-published: implementation
+          branch-drift: implementation
+      not-needed:
+        default: escalate
+
+  code-review:
+    persona: nathan
+    agent: code-review
+    # What makes this stage a human checkpoint is the
+    # TRIGGER's framework token, never the agent's `kind:`. `human`
+    # is the engine's built-in gate framework — no workstation serves it,
+    # no model, no complexity (declaring one is E-CX-ON-HUMAN).
+    framework: human
+    routes:
+      passed: ci-verification
+      failed: implementation-rework
+      # The change under review is written but not
+      # merged, so `discard` disposes of it and terminates RESOLVED.
+      not-needed:
+        default: discard
+
+  # Owner ruling: a review that rejects the change is reworked at a higher
+  # rank than a fresh attempt — dearer per attempt, cheaper than another round
+  # trip. Same agent and job as `implementation`; the difference is that this
+  # one answers a rejection finding by finding (fix it, or dispute it with
+  # evidence) instead of building from a blank slate.
+  implementation-rework:
+    agent: implementation
+    framework: active
+    requiresHumanAsk: true
+    complexity: "9"
+    persona: benaiah
+    interactive: true
+    maxExecutionTime: 5400
+    producesChange: true
+    contextGuidance: |
+      ## Implementation rework
+
+      Answer the rejection, finding by finding: fix it, or dispute it with
+      evidence (the file and line, the command you ran and its output —
+      never a bare opinion). Do not re-open ground the review already
+      settled, and do not touch work that already passed unless the
+      evidence directly implicates it.
+
+      ## Owner decisions — what you build to
+
+      The requirements are the issue's original description **plus every decision the owner has recorded since** (a human gate's FAIL or NOT_NEEDED comment, a scope update, an answered question), applied on top in the order they were made. Where two overlap, the newest wins; every part no decision touched still holds. Example: the description asks for "three red boxes and a yellow circle" and a FAIL says "make the boxes blue" — the requirement is now three blue boxes **and** the yellow circle.
+      - Open your result by listing each change the failing verdict requested and what you did about each: applied, or not applied and why.
+      - Never write that the owner approved something unless a PASS from the owner is recorded for it. A gate that failed, or that you have not seen pass, approved nothing.
+    routes:
+      # The change goes back through `pull-request`, which merges the target
+      # again and pushes the fix, so CI runs on the resolved head.
+      passed: pull-request
+      failed:
+        default: implementation-rework
+      not-needed:
+        default: discard
+
+  # A script step, not an agent: waits for the pull request's required checks
+  # on its current head and reports why they are not green, via the SCM tool.
+  ci-verification:
+    agent: ci-verification
+    framework: scm-merge
+    # Raise this (and the maxExecutionTime margin below) if this
+    # repository's own CI regularly runs longer than 45 minutes.
+    action: {operation: verify-checks, maxWait: 45m}
+    maxExecutionTime: 3000
+    routes:
+      passed: merge
+      failed:
+        default: escalate
+        reasons:
+          ci-red: implementation-rework
+          ci-infra: escalate
+          ci-not-reported: escalate
+          merge-conflict: resolve-conflicts
+          scm-transient:
+            target: ci-verification
+            retry: {wait: 5m, attempts: 3, then: escalate}
+          watch-timeout:
+            target: ci-verification
+            retry: {attempts: 2, then: escalate}
+          nothing-published: pull-request
+          branch-drift: implementation
+      not-needed:
+        default: escalate
+
+  merge:
+    persona: ruth
+    agent: merge
+    # This stage runs the deterministic merge TOOL, not an
+    # agent. That is a property of the framework it dispatches to (a
+    # `kind: process` workstation framework), never of the agent folder —
+    # `agent.yaml` carries no `kind:`. Name the process framework your
+    # workstation.yaml declares here.
+    framework: scm-merge
+    # Owner ruling: one merge at a time per (repo, target branch) — a merge
+    # queue so concurrent merges never knock each other behind and restart a
+    # CI run that was already in flight.
+    concurrency:
+      max: 1
+      scope: target-branch
+    # Must exceed (1 + re-arms) x mergeChecksTimeoutSeconds: 2 x 600 = 1200s.
+    maxExecutionTime: 1500
+    routes:
+      passed: done
+      failed:
+        default: implementation-rework
+        reasons:
+          merge-conflict: resolve-conflicts
+          ci-red: implementation-rework
+          # A required check that never ran at all (a billing lock, a runner
+          # outage, a required context that never reported) is not a code
+          # failure; a person may need to act.
+          checks-not-run: escalate
+          # Owner ruling: a PR that is merely behind its base, or whose
+          # checks did not finish inside the wait, is not broken code. It
+          # retries the merge itself and never replays implementation and
+          # the review chain.
+          checks-timeout: merge
+          # A required check's CI job died initializing its containers (a
+          # container-registry refusal or outage) and failed the same way
+          # after the merge tool re-ran it once. Not a code failure either.
+          checks-infra-fault: merge
+          merge-blocked: merge
+          # GitHub itself said the PR was mergeable; the merge command just
+          # failed transiently. Retry the merge, not the code.
+          merge-transient: merge
+          branch-drift: implementation
+          nothing-published: pull-request
+      # Implementation, review, the pull request and CI have all
+      # already run, so this verdict arriving HERE means the change is
+      # MISSING rather than unnecessary — a fault, not a conclusion.
+      not-needed:
+        default: escalate
+
+  # Owner ruling: resolves a merge conflict between a finished change and its
+  # moved target branch, preserving both sides' intent. The pull request's
+  # required checks are the test gate for the resolution; a conflict that is
+  # not mechanical fails to `implementation`.
+  resolve-conflicts:
+    agent: resolve-conflicts
+    framework: active
+    requiresHumanAsk: true
+    complexity: complexity
+    maxExecutionTime: 3600
+    routes:
+      # Always returns to `pull-request`, from wherever the conflict was met,
+      # so CI runs on the resolved head.
+      passed: pull-request
+      failed:
+        default: implementation
+      not-needed:
+        default: discard
+
+  # Disposal: handles NOT_NEEDED and FAILED completions that will
+  # never merge — closes any open PR for this run's branch and leaves the
+  # repo tidy. NOT branch/worktree teardown (the worker + engine own that on
+  # any terminal). Reports the SAME outcome kind that routed it here so the
+  # Run's classified disposition stays honest (RESOLVED vs REJECTED).
+  # Charter: .issueflow/agents/discard/.
+  discard:
+    agent: discard
+    framework: active
+    requiresHumanAsk: true
+    persona: jeremiah
+    routes:
+      # Every outcome this stage can report terminates at `done` — a
+      # completed disposal has nothing downstream. Without `passed:` a discard
+      # agent that did its work and reported success had no edge at all.
+      passed:
+        default: done
+      not-needed:
+        default: done
+      failed:
+        default: done

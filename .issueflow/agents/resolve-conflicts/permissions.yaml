@@ -1,0 +1,8 @@
+schema_version: 1
+allowedTools:
+  - read-files
+  - edit-files
+  - run-project-commands
+  - git-read
+  - github-read
+  - issueflow-reporting
