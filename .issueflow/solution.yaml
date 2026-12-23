@@ -10,6 +10,12 @@ id: "issueflow-examples"
 slug: "issueflow-examples"
 name: "IssueFlow Examples"
 
+# What a stage uses when it names no framework or complexity of its own.
+# Complexity (1-9) picks the model, so without a default no agent stage can start.
+defaults:
+  framework: active
+  complexity: 5
+
 # dimensions: (unified dimensions resolver) — declared explicitly because the
 # deployment add-on's validator refuses a solution with no `dimensions:`
 # block at all. `issue-type` and `lane` are label-sourced; `priority` orders
