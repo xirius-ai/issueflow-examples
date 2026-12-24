@@ -1,0 +1,27 @@
+name: Test examples
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run each example's tests
+        run: |
+          status=0
+          for dir in examples/*/; do
+            [ -d "$dir" ] || continue
+            if find "$dir" -name 'test*.py' | grep -q .; then
+              echo "== $dir"
+              (cd "$dir" && python -m unittest discover) || status=1
+            fi
+          done
+          exit $status
