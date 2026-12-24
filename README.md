@@ -9,9 +9,9 @@ It is for developers who already code with AI agents and want to spend less time
 ## How to use an example
 
 1. Pick an example under `examples/`.
-2. Copy that one `examples/<topic>/` folder into your own repository.
-3. Its sample `.issueflow/` folder is now at your root, and it works there.
-4. Follow the README inside the folder.
+2. Copy everything inside that one `examples/<topic>/` folder, including the hidden `.issueflow/` folder, to the root of a new or empty repository.
+3. The sample `.issueflow/` is now at the root, where IssueFlow reads it.
+4. Follow the README that came with it.
 
 Every example is complete on its own. It does not depend on another example or on this root.
 
