@@ -1,0 +1,95 @@
+# Sample workflow: triage, design, a Judgement step, a human design gate, then
+# implementation. The Judgement step decides whether the design needs you.
+#
+# It stops at implementation on purpose. A real project would add its own
+# pull request, review and merge steps after it.
+
+schema_version: 2
+id: "your-project"
+
+stages:
+
+  triage:
+    persona: joseph
+    framework: active
+    requiresHumanAsk: true
+    entryWhen: default
+    workspace: context
+    contextGuidance: |
+      ## Triage
+
+      Read the issue and confirm it is clear enough to design against. If
+      something essential is missing, report `outcome: suspended` with the
+      exact `question`. Otherwise report `passed`.
+    routes:
+      passed: design
+      failed: triage
+      not-needed:
+        default: done
+
+  design:
+    persona: bezzalel
+    framework: active
+    requiresHumanAsk: true
+    interactive: true
+    workspace: context
+    # The reported summary is the design note. The Judgement step reads it,
+    # and so does the person at the design gate.
+    publishesArtifact: true
+    contextGuidance: |
+      ## Design
+
+      Propose an approach: the shape of the change, the files it touches and
+      any tradeoffs. Write the whole proposal in your reported `summary`.
+    routes:
+      passed: design-judgement
+      failed:
+        default: design
+      not-needed:
+        default: done
+
+  # The Judgement step. It runs IssueFlow's built-in `judgement` agent, so there
+  # is no `.issueflow/agents/judgement/` folder, and there must not be one.
+  design-judgement:
+    agent: judgement
+    framework: active
+    complexity: "3"
+    judgement:
+      questions: all
+      passed:
+        nothing-needs-you: "pays == no AND interaction == no AND security == no"
+    routes:
+      passed:
+        # Anything that is not a clear "no" to every question goes to a person.
+        default: design-approval
+        reasons:
+          nothing-needs-you: implementation
+
+  design-approval:
+    persona: samuel
+    agent: design-approval
+    framework: human
+    interactive: true
+    workspace: context
+    routes:
+      passed: implementation
+      failed: design
+      not-needed:
+        default: done
+
+  implementation:
+    persona: joshua
+    framework: active
+    requiresHumanAsk: true
+    producesChange: true
+    contextGuidance: |
+      ## Implementation
+
+      Implement the approved design, with tests, and commit it to this run's
+      branch.
+    routes:
+      passed: done
+      failed:
+        default: implementation
+      not-needed:
+        default: done

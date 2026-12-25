@@ -1,0 +1,5 @@
+{
+  "pays": {"answer": "no", "reason": "Only a label changes. No price, plan or charge is involved."},
+  "interaction": {"answer": "no", "reason": "The button keeps its position and behaviour. Only its text changes."},
+  "security": {"answer": "no", "reason": "No login, permission, secret or personal data is involved."}
+}
