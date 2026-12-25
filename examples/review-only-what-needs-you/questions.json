@@ -1,0 +1,5 @@
+[
+  {"id": "pays", "question": "Does it change what I pay?"},
+  {"id": "interaction", "question": "Does it change how users interact with the product?"},
+  {"id": "security", "question": "Does it touch security?"}
+]

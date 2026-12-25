@@ -1,0 +1,5 @@
+{
+  "pays": {"answer": "yes", "reason": "Invoice totals are recomputed, so what a customer is charged can change."},
+  "interaction": {"answer": "no", "reason": "No screen or control changes. Only the numbers shown on an invoice can differ."},
+  "security": {"answer": "no", "reason": "No access rules change. The table holds amounts, not credentials."}
+}
