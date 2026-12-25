@@ -99,4 +99,4 @@ To use the sample:
 2. Edit `.issueflow/repo.yaml` and the `id`, `slug` and `name` in `solution.yaml` and `workflow.yaml` to your own.
 3. Keep the `defaults:` section in `solution.yaml`. It sets a framework and a complexity. Without a default complexity no agent step can choose a model, so your first issue would never start.
 
-The settings follow the IssueFlow reference for [`judgement:`](https://portal.issueflow.cloud/api/product-docs/content/reference/config) and [Judgement steps](https://portal.issueflow.cloud/api/product-docs/content/reference/workflow). **Not checked here:** this exact sample folder has not been run through IssueFlow's configuration check. The same Judgement settings passed that check in the owner's own repository. Run the check on your copy before you rely on it.
+The settings follow the IssueFlow reference for [`judgement:`](https://portal.issueflow.cloud/api/product-docs/content/reference/config) and [Judgement steps](https://portal.issueflow.cloud/api/product-docs/content/reference/workflow). This sample passed IssueFlow's configuration check on 2026-12-25. Run the check again after you change it.
