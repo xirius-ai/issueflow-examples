@@ -19,7 +19,7 @@ Every example is complete on its own. It does not depend on another example or o
 
 Newest first.
 
-None yet.
+- [`review-only-what-needs-you`](examples/review-only-what-needs-you/): a few plain questions replace approving every change by hand, so you review only the ones that need you.
 
 ## Rules for every example
 

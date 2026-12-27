@@ -1,0 +1,7 @@
+# Sample. Change `repo` and `name` to your own repository.
+schema_version: 1
+repo: your-account/your-repo
+name: Your project
+defaultBranch: main
+primaryLanguage: Python
+description: A project that uses a Judgement step to review only the changes that need a person.

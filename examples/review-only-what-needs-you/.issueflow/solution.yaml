@@ -1,0 +1,65 @@
+# Sample solution settings for the "review only what needs you" example.
+# Change `id`, `slug` and `name` to your own.
+
+schema_version: 1
+id: "your-project"
+slug: "your-project"
+name: "Your project"
+
+# What a stage uses when it names no framework or complexity of its own.
+# Complexity (1-9) picks the model, so without a default no agent stage can
+# start and your first issue would never begin.
+defaults:
+  framework: active
+  complexity: 5
+
+dimensions:
+  issue-type:
+    prefix: ""
+    values: [bug, enhancement, feature, chore, epic]
+    default: bug
+  lane:
+    prefix: "lane:"
+    values: [dev, production]
+    default: dev
+  priority:
+    prefix: "priority:"
+    values: [urgent, high, normal, low]
+    default: normal
+
+dispatchPriority:
+  - dimension: priority
+    values: {urgent: 9, high: 7, normal: 5, low: 3}
+  - signal: inFlight
+  - signal: progress
+
+failReasons:
+  default: unspecified
+  reasons:
+    unspecified: "Stage failed without a declared reason."
+
+# The word the Judgement step uses when it lets a change through.
+passedReasons:
+  reasons:
+    nothing-needs-you: "Every question was answered no, so no person has to look."
+
+notNeededReasons:
+  default: not-required
+  reasons:
+    not-required: "The stage determined this issue's work is not required."
+    already-done: "The issue is already fully satisfied by code that merged separately."
+
+# The questions, written once. An agent answers them after the step you choose.
+# A new question must also be added to the rule in workflow.yaml.
+judgement:
+  defaultFloor: 0.7
+  questions:
+    - id: pays
+      ask: "Does it change what I pay?"
+      type: yes-no
+    - id: interaction
+      ask: "Does it change how users interact with the product?"
+      type: yes-no
+    - id: security
+      ask: "Does it touch security?"
+      type: yes-no
