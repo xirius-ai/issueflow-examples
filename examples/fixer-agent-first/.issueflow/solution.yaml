@@ -1,0 +1,62 @@
+# Sample solution settings for the "fixer agent first" example.
+# Change `id`, `slug` and `name` to your own.
+
+schema_version: 1
+id: "your-project"
+slug: "your-project"
+name: "Your project"
+
+# What a stage uses when it names no framework or complexity of its own.
+# Complexity (1-9) picks the model, so without a default no agent stage can
+# start and your first issue would never begin.
+defaults:
+  framework: active
+  complexity: 5
+
+dimensions:
+  issue-type:
+    prefix: ""
+    values: [bug, enhancement, feature, chore, epic]
+    default: bug
+  lane:
+    prefix: "lane:"
+    values: [dev, production]
+    default: dev
+  priority:
+    prefix: "priority:"
+    values: [urgent, high, normal, low]
+    default: normal
+
+dispatchPriority:
+  - dimension: priority
+    values: {urgent: 9, high: 7, normal: 5, low: 3}
+  - signal: inFlight
+  - signal: progress
+
+failReasons:
+  default: unspecified
+  reasons:
+    unspecified: "Stage failed without a declared reason."
+
+notNeededReasons:
+  default: not-required
+  reasons:
+    not-required: "The stage determined this issue's work is not required."
+    already-done: "The issue is already fully satisfied by code that merged separately."
+
+# The escalation ladder. It is walked when a run is blocked, in level order.
+# Each step gets the run only if the step before it could not solve it.
+#
+# What each step may do is YOUR choice. It is set by the agent's own
+# `permissions.yaml` and by the `complexity` here. These values are an
+# example, not a recommendation.
+#
+# The top level must be a person (`framework: human`). A ladder that ends in
+# an agent is refused when the configuration loads.
+escalation:
+  levels:
+    # Level 1 and level 2 share one charter. They differ only in the model
+    # that `complexity` picks: a cheaper attempt first, then a stronger one.
+    - {level: 1, agent: fixer, framework: active, complexity: 5, maxAttempts: 1}
+    - {level: 2, agent: fixer, framework: active, complexity: 8, maxAttempts: 1}
+    - {level: 3, framework: human}

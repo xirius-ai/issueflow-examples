@@ -1,0 +1,7 @@
+# Sample. Change `repo` and `name` to your own repository.
+schema_version: 1
+repo: your-account/your-repo
+name: Your project
+defaultBranch: main
+primaryLanguage: Python
+description: A project where a fixer agent tries every blocked run before a person is called.

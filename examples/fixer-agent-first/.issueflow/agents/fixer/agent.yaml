@@ -1,0 +1,5 @@
+schema_version: 1
+name: fixer
+description: Tries to clear a blocked run with a wider view and more permissions than the worker, before a person is called.
+charterPath: charter.md
+permissionsPath: permissions.yaml

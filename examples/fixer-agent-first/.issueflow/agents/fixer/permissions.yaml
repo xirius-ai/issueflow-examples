@@ -1,0 +1,11 @@
+# What the fixer may do. This is your choice. Widen or narrow it to fit your
+# project. The fixer does not get `github-write`, so it cannot merge or close
+# anything.
+schema_version: 1
+allowedTools:
+  - read-files
+  - edit-files
+  - run-project-commands
+  - git-read
+  - github-read
+  - issueflow-reporting
