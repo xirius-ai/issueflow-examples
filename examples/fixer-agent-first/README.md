@@ -106,4 +106,4 @@ To use the sample:
 2. Edit `.issueflow/repo.yaml` and the `id`, `slug` and `name` in `solution.yaml` and `workflow.yaml` to your own.
 3. Keep the `defaults:` section in `solution.yaml`. It sets a framework and a complexity. Without a default complexity no agent step can choose a model, so your first issue would never start.
 
-The settings follow the IssueFlow reference for [`escalation:`](https://portal.issueflow.cloud/api/product-docs/content/reference/config) and [stage routes](https://portal.issueflow.cloud/api/product-docs/content/reference/workflow). **The sample has not been run through IssueFlow's configuration check.** That check runs on a pull request, and it could not be run here. The files do parse as YAML, and the settings were read against the reference. Run the check on your copy after you change it.
+The settings follow the IssueFlow reference for [`escalation:`](https://portal.issueflow.cloud/api/product-docs/content/reference/config) and [stage routes](https://portal.issueflow.cloud/api/product-docs/content/reference/workflow). This sample passed IssueFlow's configuration check on 2026-12-27. Run the check again after you change it.
