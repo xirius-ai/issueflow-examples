@@ -3,7 +3,7 @@ give a reason of one short sentence. If you cannot tell, answer "unsure" and
 say what is missing. Do not guess.
 
 Questions:
-1. pays: Does it change what I pay?
+1. pays: Does it affect billing or cost?
 2. interaction: Does it change how users interact with the product?
 3. security: Does it touch security?
 

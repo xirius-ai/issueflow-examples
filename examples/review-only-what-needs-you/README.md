@@ -12,13 +12,13 @@ Two design notes: one renames a button, the other changes a billing table. Three
 
 ```text
 change-billing-table: needs you
-  pays: Does it change what I pay? yes (Invoice totals are recomputed, so what a customer is charged can change.)  <-- needs you
+  pays: Does it affect billing or cost? yes (Invoice totals are recomputed, so what a customer is charged can change.)  <-- needs you
   interaction: Does it change how users interact with the product? no (No screen or control changes. Only the numbers shown on an invoice can differ.)
   security: Does it touch security? no (No access rules change. The table holds amounts, not credentials.)
   Triggered by: pays (answered yes)
 
 rename-button: continues
-  pays: Does it change what I pay? no (Only a label changes. No price, plan or charge is involved.)
+  pays: Does it affect billing or cost? no (Only a label changes. No price, plan or charge is involved.)
   interaction: Does it change how users interact with the product? no (The button keeps its position and behaviour. Only its text changes.)
   security: Does it touch security? no (No login, permission, secret or personal data is involved.)
 ```
