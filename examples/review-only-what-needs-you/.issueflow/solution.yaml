@@ -55,7 +55,7 @@ judgement:
   defaultFloor: 0.7
   questions:
     - id: pays
-      ask: "Does it change what I pay?"
+      ask: "Does it affect billing or cost?"
       type: yes-no
     - id: interaction
       ask: "Does it change how users interact with the product?"

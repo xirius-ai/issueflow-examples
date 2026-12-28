@@ -11,7 +11,7 @@ from review_gate import CONTINUE, NEEDS_YOU, decide
 HERE = Path(__file__).resolve().parent
 
 QUESTIONS = [
-    {"id": "pays", "question": "Does it change what I pay?"},
+    {"id": "pays", "question": "Does it affect billing or cost?"},
     {"id": "security", "question": "Does it touch security?"},
 ]
 
