@@ -1,0 +1,51 @@
+# Sample workflow: triage, then implementation by a narrow worker. When the
+# worker fails, the run is blocked and the escalation ladder in solution.yaml
+# takes it: fixer, then a stronger fixer, then a person.
+#
+# It stops at implementation on purpose. A real project would add its own
+# pull request, review and merge steps after it.
+
+schema_version: 2
+id: "your-project"
+
+stages:
+
+  triage:
+    persona: joseph
+    framework: active
+    requiresHumanAsk: true
+    entryWhen: default
+    workspace: context
+    contextGuidance: |
+      ## Triage
+
+      Read the issue and confirm it is clear enough to work on. If something
+      essential is missing, report `outcome: suspended` with the exact
+      `question`. Otherwise report `passed`.
+    routes:
+      passed: implementation
+      failed: triage
+      not-needed:
+        default: done
+
+  # The worker. Its permissions are narrow (see agents/ in a real project).
+  # When it cannot finish, `failed: escalate` blocks the run, and the ladder
+  # in solution.yaml decides who sees it next.
+  implementation:
+    persona: joshua
+    framework: active
+    requiresHumanAsk: true
+    producesChange: true
+    contextGuidance: |
+      ## Implementation
+
+      Implement the issue, with tests, and commit it to this run's branch. If
+      you are blocked by something you may not do, such as a permission, a
+      setting or a payment, report `outcome: failed` and say what you need.
+      Do not work around it. Open your comment with a plain sentence for the
+      fixer inside `<!-- issueflow:human-note -->` ... `<!-- issueflow:/human-note -->`.
+    routes:
+      passed: done
+      failed: escalate
+      not-needed:
+        default: done

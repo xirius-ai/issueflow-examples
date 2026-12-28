@@ -19,6 +19,7 @@ Every example is complete on its own. It does not depend on another example or o
 
 Newest first.
 
+- [`fixer-agent-first`](examples/fixer-agent-first/): let one fixer agent with more permissions try before anyone calls you, so you only get the problems that need a decision.
 - [`review-only-what-needs-you`](examples/review-only-what-needs-you/): a few plain questions replace approving every change by hand, so you review only the ones that need you.
 
 ## Rules for every example

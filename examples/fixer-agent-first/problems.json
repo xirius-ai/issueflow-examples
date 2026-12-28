@@ -1,0 +1,32 @@
+[
+  {
+    "id": "typo-in-error-message",
+    "title": "An error message has a typo",
+    "needs": "code:edit"
+  },
+  {
+    "id": "test-fails-after-rename",
+    "title": "A test still uses the old function name",
+    "needs": "tests:run"
+  },
+  {
+    "id": "config-file-is-read-only",
+    "title": "The agent may not write the build config",
+    "needs": "permission:write-config"
+  },
+  {
+    "id": "missing-api-base-url",
+    "title": "The app needs API_BASE_URL and it is not set",
+    "needs": "setting:API_BASE_URL"
+  },
+  {
+    "id": "cannot-install-package",
+    "title": "The agent may not install a package",
+    "needs": "permission:install-package"
+  },
+  {
+    "id": "model-quota-used-up",
+    "title": "The monthly model quota is used up",
+    "needs": "payment:quota"
+  }
+]

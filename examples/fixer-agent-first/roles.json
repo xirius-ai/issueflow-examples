@@ -1,0 +1,16 @@
+{
+  "roles": [
+    {
+      "name": "worker",
+      "scope": "One issue. Edits code and runs tests in its own checkout.",
+      "can": ["code:edit", "tests:run"],
+      "cannot": "It holds only the permissions for its one issue."
+    },
+    {
+      "name": "fixer",
+      "scope": "The whole repository and its settings. No spending.",
+      "can": ["code:edit", "tests:run", "permission:*", "setting:*"],
+      "cannot": "It may change permissions and settings, but it may not spend money or make a business choice."
+    }
+  ]
+}
