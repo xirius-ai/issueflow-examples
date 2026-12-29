@@ -186,6 +186,9 @@ stages:
     # is the engine's built-in gate framework — no workstation serves it,
     # no model, no complexity (declaring one is E-CX-ON-HUMAN).
     framework: human
+    # Reviewing the pull request on GitHub answers this checkpoint too: an
+    # approval or a merge passes it, a request for changes sends it back.
+    pullRequestReview: true
     routes:
       passed: ci-verification
       failed: implementation-rework
