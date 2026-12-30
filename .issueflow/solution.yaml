@@ -98,3 +98,34 @@ notNeededReasons:
   reasons:
     not-required: "The stage determined this issue's work is not required, without naming a more specific reason below."
     already-done: "The issue is already fully satisfied by code that merged separately (a dependency's fix covers it); no material change remains here."
+
+# Which failure category each reason above is charged to, by what it means. A
+# `faultPolicy:` that declares only `reasons:` keeps the engine's four
+# categories, its system-reason mappings and its run caps
+# (docs/reference/config.md, "Engine seed"), so only the charging changes.
+faultPolicy:
+  reasons:
+    # The change or its run needs rework and a retry is plausible (three per
+    # stage, eight per run, then a person is asked), or the run ends and
+    # nothing is charged.
+    unspecified: work-failed
+    merge-conflict: work-failed
+    ci-red: work-failed
+    checks-timeout: work-failed
+    checks-infra-fault: work-failed
+    branch-drift: work-failed
+    nothing-published: work-failed
+    not-required: work-failed
+    already-done: work-failed
+    # No commit clears these: a person acts, so the first occurrence stops.
+    checks-not-run: needs-a-fix
+    ci-infra: needs-a-fix
+    ci-not-reported: needs-a-fix
+    merge-blocked: needs-a-fix
+    action-refused: needs-a-fix
+    not-supported: needs-a-fix
+    # A tool gave no usable answer; two in a row is not transient.
+    merge-transient: no-answer
+    watch-timeout: no-answer
+    watch-queued-timeout: no-answer
+    scm-transient: no-answer
